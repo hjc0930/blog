@@ -2,7 +2,8 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
-import { EntityManager } from '@mikro-orm/core';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { User } from '../../../entities';
 
 export interface JwtPayload {
@@ -17,7 +18,8 @@ export interface JwtPayload {
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     private configService: ConfigService,
-    private readonly em: EntityManager,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
   ) {
     const secret =
       configService.get<string>('jwt.secret') ||
@@ -30,9 +32,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
-    const user = await this.em.findOne(User, {
-      id: payload.userId,
-      isDeleted: 0,
+    const user = await this.userRepository.findOne({
+      where: { id: payload.userId, isDeleted: 0 },
     });
 
     if (!user) {

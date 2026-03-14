@@ -1,55 +1,53 @@
 import {
   Entity,
-  PrimaryKey,
-  Property,
-  Filter,
-  BigIntType,
-  DateTimeType,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
   Index,
-} from '@mikro-orm/core';
+} from 'typeorm';
 
-@Entity({ tableName: 'comment' })
-@Filter({ name: 'softDelete', cond: { isDeleted: 0 } })
-@Index({ properties: ['articleId'] })
-@Index({ properties: ['userId'] })
-@Index({ properties: ['parentId'] })
+@Entity('comment')
+@Index('IDX_COMMENT_ARTICLE_ID', ['articleId'])
+@Index('IDX_COMMENT_USER_ID', ['userId'])
+@Index('IDX_COMMENT_PARENT_ID', ['parentId'])
 export class Comment {
-  @PrimaryKey({ type: BigIntType })
-  id!: string;
+  @PrimaryGeneratedColumn('increment', { type: 'bigint' })
+  id: string;
 
-  @Property({ type: BigIntType })
-  articleId!: string;
+  @Column({ type: 'bigint' })
+  articleId: string;
 
-  @Property({ type: BigIntType })
-  userId!: string;
+  @Column({ type: 'bigint' })
+  userId: string;
 
-  @Property({ type: BigIntType, nullable: true })
-  parentId?: string;
+  @Column({ type: 'bigint', nullable: true })
+  parentId: string;
 
-  @Property({ type: BigIntType, nullable: true })
-  replyToUserId?: string;
+  @Column({ type: 'bigint', nullable: true })
+  replyToUserId: string;
 
-  @Property({ type: 'string', length: 1000 })
-  content!: string;
+  @Column({ type: 'varchar', length: 1000 })
+  content: string;
 
-  @Property({ type: 'int', default: 0 })
-  likeCount: number = 0;
+  @Column({ type: 'int', default: 0 })
+  likeCount: number;
 
-  @Property({ type: 'smallint', default: 0 })
-  status: number = 0;
+  @Column({ type: 'smallint', default: 0 })
+  status: number;
 
-  @Property({ type: 'string', length: 50, nullable: true })
-  ipAddress?: string;
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  ipAddress: string;
 
-  @Property({ type: 'string', length: 500, nullable: true })
-  userAgent?: string;
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  userAgent: string;
 
-  @Property({ type: DateTimeType, onCreate: () => new Date() })
-  createTime: Date = new Date();
+  @CreateDateColumn({ type: 'datetime' })
+  createTime: Date;
 
-  @Property({ type: DateTimeType, onUpdate: () => new Date() })
-  updateTime: Date = new Date();
+  @UpdateDateColumn({ type: 'datetime' })
+  updateTime: Date;
 
-  @Property({ type: 'smallint', default: 0 })
-  isDeleted: number = 0;
+  @Column({ type: 'smallint', default: 0 })
+  isDeleted: number;
 }

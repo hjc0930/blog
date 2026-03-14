@@ -1,40 +1,39 @@
 import {
   Entity,
-  PrimaryKey,
-  Property,
-  Filter,
-  BigIntType,
-  DateTimeType,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
   Unique,
   Index,
-} from '@mikro-orm/core';
+} from 'typeorm';
 
-@Entity({ tableName: 'collect' })
-@Unique({ properties: ['userId', 'articleId'] })
-@Index({ properties: ['userId'] })
-@Index({ properties: ['articleId'] })
+@Entity('collect')
+@Unique('UQ_COLLECT', ['userId', 'articleId'])
+@Index('IDX_COLLECT_USER_ID', ['userId'])
+@Index('IDX_COLLECT_ARTICLE_ID', ['articleId'])
 export class Collect {
-  @PrimaryKey({ type: BigIntType })
-  id!: string;
+  @PrimaryGeneratedColumn('increment', { type: 'bigint' })
+  id: string;
 
-  @Property({ type: BigIntType })
-  userId!: string;
+  @Column({ type: 'bigint' })
+  userId: string;
 
-  @Property({ type: BigIntType })
-  articleId!: string;
+  @Column({ type: 'bigint' })
+  articleId: string;
 
-  @Property({ type: 'string', length: 50, nullable: true })
-  folderName?: string;
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  folderName: string;
 
-  @Property({ type: 'string', length: 255, nullable: true })
-  remark?: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  remark: string;
 
-  @Property({ type: DateTimeType, onCreate: () => new Date() })
-  createTime: Date = new Date();
+  @CreateDateColumn({ type: 'datetime' })
+  createTime: Date;
 
-  @Property({ type: DateTimeType, onUpdate: () => new Date() })
-  updateTime: Date = new Date();
+  @UpdateDateColumn({ type: 'datetime' })
+  updateTime: Date;
 
-  @Property({ type: 'smallint', default: 0 })
-  isDeleted: number = 0;
+  @Column({ type: 'smallint', default: 0 })
+  isDeleted: number;
 }

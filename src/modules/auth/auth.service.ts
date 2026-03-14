@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { EntityManager } from '@mikro-orm/core';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, In } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 import { User } from '../../entities';
 import { LoginDto, RegisterDto, LoginVo } from './dto';
@@ -13,7 +14,8 @@ export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
-    private readonly em: EntityManager,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
     private jwtService: JwtService,
     private configService: ConfigService,
   ) {}
@@ -25,9 +27,8 @@ export class AuthService {
     const { username, password } = dto;
 
     // 查找用户（支持用户名或邮箱登录）
-    const user = await this.em.findOne(User, {
-      $or: [{ username }, { email: username }],
-      isDeleted: 0,
+    const user = await this.userRepository.findOne({
+      where: [{ username, isDeleted: 0 }, { email: username, isDeleted: 0 }],
     });
 
     // 验证用户是否存在
@@ -49,7 +50,7 @@ export class AuthService {
     // 更新最后登录信息
     user.lastLoginTime = new Date();
     user.lastLoginIp = ip;
-    await this.em.flush();
+    await this.userRepository.save(user);
 
     // 生成Token
     const token = this.generateToken(user.id, user.username, user.role);
@@ -73,23 +74,24 @@ export class AuthService {
     const { username, password, email, nickname } = dto;
 
     // 检查用户名是否已存在
-    const existingUsername = await this.em.findOne(User, {
-      username,
-      isDeleted: 0,
+    const existingUsername = await this.userRepository.findOne({
+      where: { username, isDeleted: 0 },
     });
     if (existingUsername) {
       throw new BusinessException(ResultCode.USER_ACCOUNT_EXIST);
     }
 
     // 检查邮箱是否已存在
-    const existingEmail = await this.em.findOne(User, { email, isDeleted: 0 });
+    const existingEmail = await this.userRepository.findOne({
+      where: { email, isDeleted: 0 },
+    });
     if (existingEmail) {
       throw new BusinessException(ResultCode.USER_EMAIL_EXIST);
     }
 
     // 创建新用户
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = this.em.create(User, {
+    const user = this.userRepository.create({
       username,
       password: hashedPassword,
       email,
@@ -100,7 +102,7 @@ export class AuthService {
       isDeleted: 0,
     });
 
-    await this.em.flush();
+    await this.userRepository.save(user);
 
     this.logger.log(`用户注册成功: ${username}`);
 

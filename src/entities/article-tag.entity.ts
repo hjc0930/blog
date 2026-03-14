@@ -1,33 +1,28 @@
 import {
   Entity,
-  PrimaryKey,
-  Property,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
   ManyToOne,
-  BigIntType,
-  DateTimeType,
   Unique,
   Index,
-  OptionalProps,
-} from '@mikro-orm/core';
+} from 'typeorm';
 import { Article } from './article.entity';
 import { Tag } from './tag.entity';
 
-@Entity({ tableName: 'article_tag' })
-@Unique({ properties: ['article', 'tag'] })
-@Index({ properties: ['article'] })
-@Index({ properties: ['tag'] })
+@Entity('article_tag')
+@Unique('UQ_ARTICLE_TAG', ['article', 'tag'])
+@Index('IDX_ARTICLE_TAG_ARTICLE', ['article'])
+@Index('IDX_ARTICLE_TAG_TAG', ['tag'])
 export class ArticleTag {
-  [OptionalProps]?: 'createTime';
+  @PrimaryGeneratedColumn('increment', { type: 'bigint' })
+  id: string;
 
-  @PrimaryKey({ type: BigIntType })
-  id!: string;
+  @ManyToOne(() => Article, { onDelete: 'CASCADE' })
+  article: Article;
 
-  @ManyToOne(() => Article, { deleteRule: 'cascade' })
-  article!: Article;
+  @ManyToOne(() => Tag, { onDelete: 'CASCADE' })
+  tag: Tag;
 
-  @ManyToOne(() => Tag, { deleteRule: 'cascade' })
-  tag!: Tag;
-
-  @Property({ type: DateTimeType, onCreate: () => new Date() })
-  createTime: Date = new Date();
+  @CreateDateColumn({ type: 'datetime' })
+  createTime: Date;
 }

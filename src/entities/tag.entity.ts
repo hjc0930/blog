@@ -1,45 +1,42 @@
 import {
   Entity,
-  PrimaryKey,
-  Property,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
   OneToMany,
-  Collection,
-  Filter,
-  BigIntType,
-  DateTimeType,
-} from '@mikro-orm/core';
+} from 'typeorm';
 import { ArticleTag } from './article-tag.entity';
 
-@Entity({ tableName: 'tag' })
-@Filter({ name: 'softDelete', cond: { isDeleted: 0 } })
+@Entity('tag')
 export class Tag {
-  @PrimaryKey({ type: BigIntType })
-  id!: string;
+  @PrimaryGeneratedColumn('increment', { type: 'bigint' })
+  id: string;
 
-  @Property({ type: 'string', length: 50 })
-  name!: string;
+  @Column({ type: 'varchar', length: 50 })
+  name: string;
 
-  @Property({ type: 'string', length: 255, nullable: true })
-  description?: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  description: string;
 
-  @Property({ type: 'string', length: 20, nullable: true })
-  color?: string;
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  color: string;
 
-  @Property({ type: 'int', default: 0 })
-  articleCount: number = 0;
+  @Column({ type: 'int', default: 0 })
+  articleCount: number;
 
-  @Property({ type: 'smallint', default: 1 })
-  status: number = 1;
+  @Column({ type: 'smallint', default: 1 })
+  status: number;
 
-  @Property({ type: DateTimeType, onCreate: () => new Date() })
-  createTime: Date = new Date();
+  @CreateDateColumn({ type: 'datetime' })
+  createTime: Date;
 
-  @Property({ type: DateTimeType, onUpdate: () => new Date() })
-  updateTime: Date = new Date();
+  @UpdateDateColumn({ type: 'datetime' })
+  updateTime: Date;
 
-  @Property({ type: 'smallint', default: 0 })
-  isDeleted: number = 0;
+  @Column({ type: 'smallint', default: 0 })
+  isDeleted: number;
 
   @OneToMany(() => ArticleTag, (articleTag) => articleTag.tag)
-  articles = new Collection<ArticleTag>(this);
+  articles: ArticleTag[];
 }

@@ -1,78 +1,74 @@
 import {
   Entity,
-  PrimaryKey,
-  Property,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
   OneToMany,
-  Collection,
-  Filter,
-  BigIntType,
-  DateTimeType,
-  OptionalProps,
-} from '@mikro-orm/core';
+  Index,
+} from 'typeorm';
 import { Article } from './article.entity';
 
-@Entity({ tableName: 'user' })
-@Filter({ name: 'softDelete', cond: { isDeleted: 0 } })
+@Entity('user')
+@Index('IDX_USER_EMAIL', ['email'])
 export class User {
-  [OptionalProps]?: 'createTime' | 'updateTime' | 'isDeleted' | 'gender';
+  @PrimaryGeneratedColumn('increment', { type: 'bigint' })
+  id: string;
 
-  @PrimaryKey({ type: BigIntType })
-  id!: string;
+  @Column({ type: 'varchar', length: 50, unique: true })
+  username: string;
 
-  @Property({ type: 'string', length: 50, unique: true })
-  username!: string;
+  @Column({ type: 'varchar', length: 255 })
+  password: string;
 
-  @Property({ type: 'string', length: 255 })
-  password!: string;
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  nickname: string;
 
-  @Property({ type: 'string', length: 50, nullable: true })
-  nickname?: string;
+  @Column({ type: 'varchar', length: 100, unique: true, nullable: true })
+  email: string;
 
-  @Property({ type: 'string', length: 100, unique: true, nullable: true })
-  email?: string;
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  phone: string;
 
-  @Property({ type: 'string', length: 20, nullable: true })
-  phone?: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  avatar: string;
 
-  @Property({ type: 'string', length: 255, nullable: true })
-  avatar?: string;
+  @Column({ type: 'smallint', default: 0 })
+  gender: number;
 
-  @Property({ type: 'smallint', default: 0 })
-  gender: number = 0;
+  @Column({ type: 'date', nullable: true })
+  birthday: Date;
 
-  @Property({ type: Date, nullable: true })
-  birthday?: Date;
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  introduction: string;
 
-  @Property({ type: 'string', length: 500, nullable: true })
-  introduction?: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  website: string;
 
-  @Property({ type: 'string', length: 255, nullable: true })
-  website?: string;
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  location: string;
 
-  @Property({ type: 'string', length: 100, nullable: true })
-  location?: string;
+  @Column({ type: 'smallint', default: 1 })
+  status: number;
 
-  @Property({ type: 'smallint', default: 1 })
-  status: number = 1;
+  @Column({ type: 'varchar', length: 20, default: 'USER' })
+  role: string;
 
-  @Property({ type: 'string', length: 20, default: 'USER' })
-  role: string = 'USER';
+  @Column({ type: 'datetime', nullable: true })
+  lastLoginTime: Date;
 
-  @Property({ type: DateTimeType, nullable: true })
-  lastLoginTime?: Date;
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  lastLoginIp: string;
 
-  @Property({ type: 'string', length: 50, nullable: true })
-  lastLoginIp?: string;
+  @CreateDateColumn({ type: 'datetime' })
+  createTime: Date;
 
-  @Property({ type: DateTimeType, onCreate: () => new Date() })
-  createTime: Date = new Date();
+  @UpdateDateColumn({ type: 'datetime' })
+  updateTime: Date;
 
-  @Property({ type: DateTimeType, onUpdate: () => new Date() })
-  updateTime: Date = new Date();
-
-  @Property({ type: 'smallint', default: 0 })
-  isDeleted: number = 0;
+  @Column({ type: 'smallint', default: 0 })
+  isDeleted: number;
 
   @OneToMany(() => Article, (article) => article.author)
-  articles = new Collection<Article>(this);
+  articles: Article[];
 }

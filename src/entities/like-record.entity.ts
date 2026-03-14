@@ -1,36 +1,35 @@
 import {
   Entity,
-  PrimaryKey,
-  Property,
-  Filter,
-  BigIntType,
-  DateTimeType,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
   Unique,
   Index,
-} from '@mikro-orm/core';
+} from 'typeorm';
 
-@Entity({ tableName: 'like_record' })
-@Unique({ properties: ['userId', 'targetId', 'targetType'] })
-@Index({ properties: ['targetId'] })
+@Entity('like_record')
+@Unique('UQ_LIKE_RECORD', ['userId', 'targetId', 'targetType'])
+@Index('IDX_LIKE_RECORD_TARGET_ID', ['targetId'])
 export class LikeRecord {
-  @PrimaryKey({ type: BigIntType })
-  id!: string;
+  @PrimaryGeneratedColumn('increment', { type: 'bigint' })
+  id: string;
 
-  @Property({ type: BigIntType })
-  userId!: string;
+  @Column({ type: 'bigint' })
+  userId: string;
 
-  @Property({ type: BigIntType })
-  targetId!: string;
+  @Column({ type: 'bigint' })
+  targetId: string;
 
-  @Property({ type: 'smallint' })
-  targetType!: number;
+  @Column({ type: 'smallint' })
+  targetType: number;
 
-  @Property({ type: 'smallint', default: 1 })
-  status: number = 1;
+  @Column({ type: 'smallint', default: 1 })
+  status: number;
 
-  @Property({ type: DateTimeType, onCreate: () => new Date() })
-  createTime: Date = new Date();
+  @CreateDateColumn({ type: 'datetime' })
+  createTime: Date;
 
-  @Property({ type: DateTimeType, onUpdate: () => new Date() })
-  updateTime: Date = new Date();
+  @UpdateDateColumn({ type: 'datetime' })
+  updateTime: Date;
 }

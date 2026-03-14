@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { MikroOrmModule } from '@mikro-orm/nestjs';
-import { Article, Category, Tag, ArticleTag } from '../../entities';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Article, Category, Tag, ArticleTag, User } from '../../entities';
 import { ArticleController } from './article.controller';
 import { ArticleService } from './article.service';
 
 @Module({
-  imports: [MikroOrmModule.forFeature([Article, Category, Tag, ArticleTag])],
+  imports: [TypeOrmModule.forFeature([Article, Category, Tag, ArticleTag, User])],
   controllers: [ArticleController],
   providers: [ArticleService],
   exports: [ArticleService],

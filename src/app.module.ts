@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
-import { MikroOrmConfigModule } from './mikro-orm/mikro-orm.module';
+import { TypeOrmConfigModule } from './typeorm/typeorm.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/user/user.module';
 import { ArticleModule } from './modules/article/article.module';
@@ -19,7 +19,7 @@ import appConfig from './config/app.config';
       load: [databaseConfig, jwtConfig, redisConfig, appConfig],
       envFilePath: ['.env'],
     }),
-    MikroOrmConfigModule,
+    TypeOrmConfigModule,
     AuthModule,
     UserModule,
     ArticleModule,

@@ -1,93 +1,87 @@
 import {
   Entity,
-  PrimaryKey,
-  Property,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
   ManyToOne,
   OneToMany,
-  Collection,
-  Filter,
-  BigIntType,
-  DateTimeType,
   Index,
-  OptionalProps,
-} from '@mikro-orm/core';
+} from 'typeorm';
 import { User } from './user.entity';
 import { Category } from './category.entity';
 import { ArticleTag } from './article-tag.entity';
 
-@Entity({ tableName: 'article' })
-@Filter({ name: 'softDelete', cond: { isDeleted: 0 } })
-@Index({ properties: ['category'] })
-@Index({ properties: ['author'] })
-@Index({ properties: ['status'] })
-@Index({ properties: ['isTop'] })
-@Index({ properties: ['isFeatured'] })
+@Entity('article')
+@Index('IDX_ARTICLE_CATEGORY', ['category'])
+@Index('IDX_ARTICLE_AUTHOR', ['author'])
+@Index('IDX_ARTICLE_STATUS', ['status'])
+@Index('IDX_ARTICLE_IS_TOP', ['isTop'])
+@Index('IDX_ARTICLE_IS_FEATURED', ['isFeatured'])
 export class Article {
-  [OptionalProps]?: 'createTime' | 'updateTime' | 'isDeleted';
+  @PrimaryGeneratedColumn('increment', { type: 'bigint' })
+  id: string;
 
-  @PrimaryKey({ type: BigIntType })
-  id!: string;
+  @Column({ type: 'varchar', length: 200 })
+  title: string;
 
-  @Property({ type: 'string', length: 200 })
-  title!: string;
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  summary: string | null;
 
-  @Property({ type: 'string', length: 500, nullable: true })
-  summary?: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  coverImage: string | null;
 
-  @Property({ type: 'string', length: 255, nullable: true })
-  coverImage?: string;
+  @Column({ type: 'text', nullable: true })
+  content: string | null;
 
-  @Property({ type: 'text', nullable: true })
-  content?: string;
-
-  @Property({ type: 'text', nullable: true })
-  contentHtml?: string;
+  @Column({ type: 'text', nullable: true })
+  contentHtml: string | null;
 
   @ManyToOne(() => Category)
-  category!: Category;
+  category: Category;
 
   @ManyToOne(() => User)
-  author!: User;
+  author: User;
 
-  @Property({ type: 'int', default: 0 })
-  viewCount: number = 0;
+  @Column({ type: 'int', default: 0 })
+  viewCount: number;
 
-  @Property({ type: 'int', default: 0 })
-  likeCount: number = 0;
+  @Column({ type: 'int', default: 0 })
+  likeCount: number;
 
-  @Property({ type: 'int', default: 0 })
-  commentCount: number = 0;
+  @Column({ type: 'int', default: 0 })
+  commentCount: number;
 
-  @Property({ type: 'int', default: 0 })
-  collectCount: number = 0;
+  @Column({ type: 'int', default: 0 })
+  collectCount: number;
 
-  @Property({ type: 'smallint', default: 0 })
-  isTop: number = 0;
+  @Column({ type: 'smallint', default: 0 })
+  isTop: number;
 
-  @Property({ type: 'smallint', default: 0 })
-  isFeatured: number = 0;
+  @Column({ type: 'smallint', default: 0 })
+  isFeatured: number;
 
-  @Property({ type: 'smallint', default: 1 })
-  isOriginal: number = 1;
+  @Column({ type: 'smallint', default: 1 })
+  isOriginal: number;
 
-  @Property({ type: 'string', length: 255, nullable: true })
-  sourceUrl?: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  sourceUrl: string | null;
 
-  @Property({ type: 'smallint', default: 0 })
-  status: number = 0;
+  @Column({ type: 'smallint', default: 0 })
+  status: number;
 
-  @Property({ type: DateTimeType, nullable: true })
-  publishTime?: Date;
+  @Column({ type: 'datetime', nullable: true })
+  publishTime: Date | null;
 
-  @Property({ type: DateTimeType, onCreate: () => new Date() })
-  createTime: Date = new Date();
+  @CreateDateColumn({ type: 'datetime' })
+  createTime: Date;
 
-  @Property({ type: DateTimeType, onUpdate: () => new Date() })
-  updateTime: Date = new Date();
+  @UpdateDateColumn({ type: 'datetime' })
+  updateTime: Date;
 
-  @Property({ type: 'smallint', default: 0 })
-  isDeleted: number = 0;
+  @Column({ type: 'smallint', default: 0 })
+  isDeleted: number;
 
   @OneToMany(() => ArticleTag, (articleTag) => articleTag.article)
-  tags = new Collection<ArticleTag>(this);
+  tags: ArticleTag[];
 }
